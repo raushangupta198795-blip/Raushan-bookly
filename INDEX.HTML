@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bookly - NCERT & Bharti Bhavan (Raushan)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Poppins,system-ui,Segoe UI,Roboto,"Noto Sans",sans-serif}
+  body{
+    background:linear-gradient(135deg,#ffecd2 0%,#fcb69f 25%,#f7797d 50%,#7bdff6 100%);
+    background-size:400% 400%;
+    animation:gradientBG 12s ease infinite;
+    color:#1b1b1b;
+    min-height:100vh;
+  }
+  @keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 40px;background:rgba(255,255,255,0.6);backdrop-filter:blur(6px);border-radius:0 0 18px 18px}
+  .logo{font-weight:700;font-size:22px}
+  nav a{margin-left:18px;color:#111;text-decoration:none;font-weight:600}
+  /* FILTER (top) */
+  .filter-wrap{max-width:1200px;margin:18px auto;background:rgba(255,255,255,0.85);padding:20px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+  .filter-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+  .filter-row select,.filter-row input{padding:10px 14px;border-radius:999px;border:1px solid #ddd;font-size:15px;min-width:180px}
+  .filter-row button{padding:10px 18px;border-radius:999px;border:none;background:#0b76ff;color:#fff;font-weight:700;cursor:pointer}
+  .small-muted{font-size:13px;color:#333;margin-top:8px;text-align:center}
+  /* HERO */
+  .hero{max-width:1200px;margin:26px auto;display:flex;gap:24px;align-items:center;padding:18px;border-radius:14px}
+  .hero-left{flex:1;background:rgba(255,255,255,0.75);padding:28px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.06)}
+  .hero-left h1{font-size:28px;margin-bottom:10px}
+  .hero-left p{color:#333;margin-bottom:16px}
+  .hero-left .cta{display:inline-block;padding:10px 20px;border-radius:999px;background:#ff6b6b;color:#fff;font-weight:700;text-decoration:none}
+  .hero-right{width:320px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .photo{width:220px;height:220px;border-radius:50%;overflow:hidden;border:6px solid rgba(255,255,255,0.9);box-shadow:0 10px 30px rgba(0,0,0,0.12)}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .mini-video{width:100%;height:140px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,0.08)}
+  .mini-video video{width:100%;height:100%;object-fit:cover;display:block}
+  /* BOOK LIST */
+  .books-container{max-width:1200px;margin:18px auto;padding:12px 10px;display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+  .card{width:200px;background:rgba(255,255,255,0.9);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,0.08);text-align:center}
+  .card img{width:100%;height:240px;object-fit:cover;border-radius:8px}
+  .card h4{font-size:15px;margin:10px 0 4px;color:#111}
+  .card p{font-size:13px;color:#333;margin:4px 0}
+  .price{color:#e65a00;font-weight:800;margin-top:6px}
+  /* FOOTER */
+  footer{max-width:1200px;margin:30px auto 60px;background:rgba(255,255,255,0.8);padding:18px;border-radius:12px;text-align:center;color:#111}
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .hero{flex-direction:column;padding:12px}
+    .hero-right{width:100%;flex-direction:row;justify-content:space-around}
+    .photo{width:140px;height:140px}
+    .mini-video{height:100px}
+    .filter-row select{min-width:140px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📚 Bookly - Raushan</div>
+  <nav>
+    <a href="#filter">Filter</a>
+    <a href="#books">Books</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- FILTER TOP -->
+<section id="filter" class="filter-wrap" aria-label="Filter section">
+  <div style="text-align:center;margin-bottom:10px;font-weight:700">🔎 फ़िल्टर करके किताबें देखें — Publisher, Class, Subject चुनें</div>
+
+  <!-- Add new book (adds to chosen publisher+class) -->
+  <div class="filter-row" style="margin-bottom:10px;justify-content:center">
+    <input id="newTitle" type="text" placeholder="नई किताब का नाम (उदा. 'गणित प्रभा विशेष')" />
+    <select id="addPublisher">
+      <option value="">Select Publisher</option>
+      <option value="Bharti">Bharti Bhavan</option>
+      <option value="NCERT">NCERT</option>
+    </select>
+    <select id="addClass">
+      <option value="">Select Class</option>
+      <option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option>
+      <option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+      <option>Class 11</option><option>Class 12</option><option>Graduation</option>
+    </select>
+    <button onclick="addBook()">Add Book</button>
+  </div>
+  <div class="small-muted">नया book जोड़ने पर वह तुरंत संबंधित subject list में दिखेगा — saved in browser (local).</div>
+
+  <hr style="border:none;height:12px">
+
+  <!-- Main filters -->
+  <div class="filter-row" role="region" aria-label="main filters">
+    <select id="publisherFilter" onchange="onPublisherChange()">
+      <option value="">Select Publisher</option>
+      <option value="NCERT">NCERT</option>
+      <option value="Bharti">Bharti Bhavan</option>
+    </select>
+
+    <select id="classFilter" onchange="onClassChange()">
+      <option value="">Select Class</option>
+      <option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option>
+      <option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+      <option>Class 11</option><option>Class 12</option><option>Graduation</option>
+    </select>
+
+    <select id="subjectFilter">
+      <option value="">Select Subject / Title</option>
+    </select>
+
+    <button onclick="filterAndShow()">Show Books</button>
+  </div>
+</section>
+
+<!-- HERO -->
+<section class="hero" aria-label="Hero section">
+  <div class="hero-left">
+    <h1>Bookly — NCERT & Bharti Bhavan के किताब घर बैठे मंगवाइए</h1>
+    <p>Class-wise और Publisher-wise फ़िल्टर करें। नीचे अपनी पसंद की किताबें दिखेंगी।</p>
+    <a class="cta" href="#books" onclick="scrollToBooks()">Shop Now</a>
+  </div>
+
+  <div class="hero-right">
+    <div class="photo" title="Raushan Photo">
+      <!-- Put your photo file named raushan.jpg in same folder as this HTML -->
+      <img id="raushanPhoto" src="Raushan kumar jpeg.jpeg" alt="Raushan Photo (place raushan.jpg in same folder)" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2922/2922560.png'">
+<div class="hero-right">
+  <div class="photo-card" 
+       style="background: linear-gradient(135deg, #1d2671, #c33764);
+              color: white; padding: 20px; border-radius: 20px;
+              text-align: center; box-shadow: 0 0 15px rgba(0,0,0,0.3);
+              width: 100%; max-width: 320px; margin: auto;">
+    
+    <!-- 📸 Photo -->
+    <img src="Raushan kumar jpeg.jpeg" alt="Raushan Kumar" 
+         onerror="this.src='https://cdn-icons-png.flaticon.com/512/2922/2922560.png'"
+         style="width: 120px; height: 120px; border-radius: 50%;
+                object-fit: cover; border: 3px solid white; margin-bottom: 10px;">
+    
+    <!-- 👤 Name -->
+    <h2 style="margin-bottom: 8px;">Raushan Kumar</h2>
+    
+    <!-- 📞 Contact Number -->
+    <p style="margin: 5px 0; font-size: 16px;">
+      📞 <a href="tel:9708480672" style="color: #fff; text-decoration: none;">
+      9708480672</a>
+    </p>
+
+    <!-- 💬 WhatsApp Chat Button -->
+    <a href="https://wa.me/919708480672" target="_blank"
+       style="display: inline-flex; align-items: center; gap: 8px;
+              background: #25D366; padding: 10px 18px; border-radius: 30px;
+              text-decoration: none; color: white; font-weight: 600; margin-top: 8px;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" 
+           alt="WhatsApp" width="22">
+      Chat on WhatsApp
+    </a>
+
+    <!-- 📍 Live Location Button -->
+    <a href="https://maps.app.goo.gl/adE6ByaSW1KZ36Kf8" target="_blank"
+       style="display: inline-flex; align-items: center; gap: 8px;
+              background: #ff4b2b; padding: 10px 18px; border-radius: 30px;
+              text-decoration: none; color: white; font-weight: 600;
+              margin-top: 10px;">
+      <img src="https://cdn-icons-png.flaticon.com/512/535/535239.png" 
+           alt="Location" width="20">
+      View Live Location
+    </a>
+
+    <!-- 🏠 Address -->
+    <p style="margin-top: 12px; font-size: 14px; line-height: 1.4;">
+      📍 Village – Bhagwabpur,<br>
+      Post – Janardanpur,<br>
+      Block – Kalyanpur,<br>
+      District – Samastipur,<br>
+      Pincode – 848302, Bihar
+    </p>
+  </div>
+</div>
+
+    </div>
+
+    <div class="mini-video" title="Contact Details">
+  <div style="text-align: center; padding: 15px; background-color: #f8f9fa; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+    <h3 style="margin: 0; color: #333;">👤 Raushan Kumar</h3>
+    <p style="margin: 8px 0;">
+      <a href="https://wa.me/919876543210" target="_blank" 
+         style="color: green; font-weight: bold; text-decoration: none; font-size: 18px;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" 
+             alt="WhatsApp" width="20" style="vertical-align: middle; margin-right: 5px;">
+        Chat on WhatsApp
+      </a>
+<!-- WhatsApp Chat Link -->
+<a href="https://wa.me/919876543210" target="_blank" 
+   style="color: green; font-weight: bold; text-decoration: none; font-size: 18px;">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" 
+       alt="WhatsApp" width="20" style="vertical-align: middle; margin-right: 5px;">
+</a>
+
+<!-- Live Location Link -->
+<br><br>
+<a href="https://maps.app.goo.gl/adE6ByaSW1KZ36Kf8" target="_blank" 
+   style="background-color: #007bff; color: white; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+  📍 Live Location
+</a>
+
+    </p>
+  </div>
+</div>
+      </video>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKS -->
+<section id="books" class="books-container" aria-live="polite"></section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div style="font-weight:700">📞 Contact: 9708480672</div>
+  <div style="margin-top:6px">📍 Village - Bhagwabpur, Post - Janardanpur, Block - Kalyanpur, District - Samastipur, Pincode - 848302, Bihar</div>
+  <div style="margin-top:8px;font-size:13px;color:#333">© 2025 Bookly — Raushan</div>
+</footer>
+
+<script>
+/* ===========================
+   Data: NCERT subjects (class-wise) and Bharti Bhavan titles (as provided)
+   =========================== */
+const NCERT = {
+  "Class 1":["Hindi","English","Mathematics","Environmental Studies (EVS)","Drawing / Art","Moral Science","General Knowledge"],
+  "Class 2":["Hindi","English","Mathematics","Environmental Studies (EVS)","Drawing / Art","Moral Science","General Knowledge"],
+  "Class 3":["Hindi","English","Mathematics","Environmental Studies (EVS)","General Knowledge","Drawing / Craft"],
+  "Class 4":["Hindi","English","Mathematics","Environmental Studies (EVS)","General Knowledge","Moral Science","Drawing / Craft"],
+  "Class 5":["Hindi","English","Mathematics","Environmental Studies (EVS)","General Knowledge","Drawing / Moral Science"],
+  "Class 6":["Hindi","English","Mathematics","Science","Social Science (History, Geography, Civics)","Sanskrit / Urdu / Regional Language","Computer Science","Moral Science / G.K."],
+  "Class 7":["Hindi","English","Mathematics","Science","Social Science (History, Geography, Civics)","Sanskrit / Urdu / Regional Language","Computer Science / IT","G.K. / Moral Science"],
+  "Class 8":["Hindi","English","Mathematics","Science","Social Science (History, Geography, Civics)","Sanskrit / Urdu / Regional Language","Computer / G.K."],
+  "Class 9":["Hindi (Course A / B)","English (Language & Literature)","Mathematics","Science (Physics, Chemistry, Biology)","Social Science (History, Geography, Political Science, Economics)","Sanskrit / Urdu / Regional Language","Computer Application / IT"],
+  "Class 10":["Hindi (Course A / B)","English (Language & Literature)","Mathematics","Science (Physics, Chemistry, Biology)","Social Science (History, Geography, Political Science, Economics)","Sanskrit / Urdu / Regional Language","Computer Application"],
+  "Class 11":["Physics","Chemistry","Mathematics / Biology","English Core","Computer Science / Informatics Practices","Accountancy","Business Studies","Economics","History","Geography","Political Science","Sociology","Psychology","Hindi","Optional"],
+  "Class 12":["Physics","Chemistry","Mathematics / Biology","English Core","Computer Science / Informatics Practices","Accountancy","Business Studies","Economics","History","Geography","Political Science","Sociology","Psychology","Hindi","Optional"],
+  "Graduation":["Hindi","English","History","Geography","Political Science","Sociology","Psychology","Economics","Physics","Chemistry","Mathematics","Biology","Computer Science","Accountancy","Business Studies"]
+};
+
+const BHARTI = {
+  "Class 1":["बाल भारती भाग 1 (Hindi)","Radiant English Reader 1","गणित प्रभा भाग 1","हमारा परिवेश 1 (EVS)","ज्ञान दीपिका 1 (GK)"],
+  "Class 2":["बाल भारती भाग 2 (Hindi)","Radiant English Reader 2","गणित प्रभा भाग 2","हमारा परिवेश 2 (EVS)","ज्ञान दीपिका 2 (GK)"],
+  "Class 3":["बाल भारती भाग 3 (Hindi)","Radiant English Reader 3","गणित प्रभा भाग 3","हमारा परिवेश 3 (EVS)","ज्ञान दीपिका 3 (GK)"],
+  "Class 4":["बाल भारती भाग 4 (Hindi)","Radiant English Reader 4","गणित प्रभा भाग 4","हमारा परिवेश 4 (EVS)","ज्ञान दीपिका 4 (GK)"],
+  "Class 5":["बाल भारती भाग 5 (Hindi)","Radiant English Reader 5","गणित प्रभा भाग 5","हमारा समाज 5 (Social)","ज्ञान दीपिका 5 (GK)"],
+  "Class 6":["बाल भारती भाग 6 (Hindi)","Radiant English Reader 6","गणित प्रभा भाग 6","विज्ञान प्रभा 6","सामाजिक अध्ययन 6","संस्कृत सरिता 6"],
+  "Class 7":["बाल भारती भाग 7 (Hindi)","Radiant English Reader 7","गणित प्रभा भाग 7","विज्ञान प्रभा 7","सामाजिक अध्ययन 7","संस्कृत सरिता 7"],
+  "Class 8":["बाल भारती भाग 8 (Hindi)","Radiant English Reader 8","गणित प्रभा भाग 8","विज्ञान प्रभा 8","सामाजिक अध्ययन 8","संस्कृत सरिता 8"],
+  "Class 9":["बाल भारती भाग 9 (Hindi)","Radiant English Reader 9","गणित प्रभा भाग 9","विज्ञान प्रभा 9","सामाजिक अध्ययन 9","संस्कृत सरिता 9"],
+  "Class 10":["बाल भारती भाग 10 (Hindi)","Radiant English Reader 10","गणित प्रभा भाग 10","विज्ञान प्रभा 10","सामाजिक अध्ययन 10","संस्कृत सरिता 10"],
+  "Class 11":["Physics (Bharti)","Chemistry (Bharti)","Biology (Bharti)","गणित प्रभा भाग 11/12","Radiant English Reader 11/12","आधुनिक हिंदी गद्य एवं पद्य 11/12","Accountancy (Bharti)","Business Studies","Economics (Bharti)","History (प्रभा)","Geography (प्रभा)","Political Science (प्रभा)"],
+  "Class 12":["Physics (Bharti)","Chemistry (Bharti)","Biology (Bharti)","गणित प्रभा भाग 11/12","Radiant English Reader 11/12","आधुनिक हिंदी गद्य एवं पद्य 11/12","Accountancy (Bharti)","Business Studies","Economics (Bharti)","History (प्रभा)","Geography (प्रभा)","Political Science (प्रभा)"],
+  "Graduation":["Hindi Sahitya Ka Itihas (Bharti)","A History of English Literature (Bharti)","Microeconomics / Macroeconomics (Bharti)","Higher Algebra (Bharti)","Fundamentals of Physics (Bharti)","Physical/Organic Chemistry (Bharti)"]
+};
+
+/* load user-added books from localStorage (keeps subjects per publisher+class) */
+let userData = JSON.parse(localStorage.getItem('bookly_user_data_v1') || '{}');
+if(!userData.BH) userData.BH = {}; // Bharti
+if(!userData.NC) userData.NC = {}; // NCERT
+
+/* helper: merge base data + userData for a given publisher and class */
+function getSubjectsFor(publisher, cls){
+  let base = (publisher==="Bharti") ? (BHARTI[cls]||[]) : (NCERT[cls]||[]);
+  const userList = (publisher==="Bharti") ? (userData.BH[cls]||[]) : (userData.NC[cls]||[]);
+  // combine and keep unique, preserving order (base first)
+  const set = new Set([...base, ...userList]);
+  return Array.from(set);
+}
+
+/* UI references */
+const publisherFilter = document.getElementById('publisherFilter');
+const classFilter = document.getElementById('classFilter');
+const subjectFilter = document.getElementById('subjectFilter');
+const booksContainer = document.getElementById('books');
+const newTitle = document.getElementById('newTitle');
+const addPublisher = document.getElementById('addPublisher');
+const addClass = document.getElementById('addClass');
+
+/* when publisher changes, update subjects (if class chosen) */
+function onPublisherChange(){
+  subjectFilter.innerHTML = '<option value="">Select Subject / Title</option>';
+  // If class already selected, populate
+  const cls = classFilter.value;
+  const pub = publisherFilter.value;
+  if(pub && cls){
+    const list = getSubjectsFor(pub, cls);
+    list.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s; subjectFilter.appendChild(opt);
+    });
+  }
+}
+
+/* when class changes, update subjects based on selected publisher */
+function onClassChange(){
+  subjectFilter.innerHTML = '<option value="">Select Subject / Title</option>';
+  const cls = classFilter.value;
+  const pub = publisherFilter.value;
+  if(pub && cls){
+    const list = getSubjectsFor(pub, cls);
+    list.forEach(s=>{
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s; subjectFilter.appendChild(opt);
+    });
+  } else if(!pub && cls){
+    // if no publisher selected, show combined (NCERT + BHARTI + user) unique list for that class
+    const combined = Array.from(new Set([...(NCERT[cls]||[]), ...(BHARTI[cls]||[]), ...(userData.NC[cls]||[]||[]), ...(userData.BH[cls]||[]||[])]));
+    combined.forEach(s=>{
+      const opt=document.createElement('option'); opt.value=s; opt.textContent=s; subjectFilter.appendChild(opt);
+    });
+  }
+}
+
+/* Add new book/title under chosen publisher+class */
+function addBook(){
+  const title = newTitle.value.trim();
+  const pub = addPublisher.value;
+  const cls = addClass.value;
+  if(!title){ alert('कृपया पुस्तक का नाम दर्ज करें'); return; }
+  if(!pub){ alert('कृपया Publisher चुनें (NCERT या Bharti)'); return; }
+  if(!cls){ alert('कृपया Class चुनें'); return; }
+
+  // store in userData
+  const key = cls;
+  if(pub==="Bharti"){
+    userData.BH[key] = userData.BH[key] || [];
+    if(!userData.BH[key].includes(title)) userData.BH[key].push(title);
+  } else {
+    userData.NC[key] = userData.NC[key] || [];
+    if(!userData.NC[key].includes(title)) userData.NC[key].push(title);
+  }
+  // persist
+  localStorage.setItem('bookly_user_data_v1', JSON.stringify(userData));
+  newTitle.value = ''; addPublisher.value=''; addClass.value='';
+  // refresh subject lists if relevant
+  onClassChange(); onPublisherChange();
+  alert('नई पुस्तक जोड़ दी गई — अब subject list में दिखेगी। (Saved locally)');
+}
+
+/* Filter and show book cards (demo cards) */
+function filterAndShow(){
+  const pub = publisherFilter.value;
+  const cls = classFilter.value;
+  const sub = subjectFilter.value;
+  booksContainer.innerHTML = '';
+  if(!cls || !sub || !pub){
+    booksContainer.innerHTML = '<div style="font-weight:700;color:#222;padding:20px;border-radius:10px;background:rgba(255,255,255,0.7)">कृपया Publisher, Class और Subject चुनें।</div>';
+    return;
+  }
+  // create demo cards (4 copies) — with publisher and random price + placeholder images
+  for(let i=0;i<6;i++){
+    const card = document.createElement('article');
+    card.className = 'card';
+    const img = document.createElement('img');
+    // try to pick relevant image (simple heuristic by keyword)
+    let src = 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=60';
+    if(/Hindi|बाल|हिंदी|Sahitya/i.test(sub)) src = 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=60';
+    if(/Math|गणित|Algebra|Maths/i.test(sub)) src = 'https://images.unsplash.com/photo-1555949963-aa79dcee981d?auto=format&fit=crop&w=600&q=60';
+    if(/Science|विज्ञान|Physics|Chemistry|Biology/i.test(sub)) src = 'https://images.unsplash.com/photo-1581093448793-33f0abf1a7b5?auto=format&fit=crop&w=600&q=60';
+    if(/English|Radiant|English/i.test(sub)) src = 'https://images.unsplash.com/photo-1496180727794-817822f65950?auto=format&fit=crop&w=600&q=60';
+    img.src = src;
+    img.alt = sub;
+
+    const h4 = document.createElement('h4'); h4.textContent = sub;
+    const p1 = document.createElement('p'); p1.textContent = `Class: ${cls}`;
+    const p2 = document.createElement('p'); p2.textContent = `Publisher: ${pub==="Bharti" ? "Bharti Bhavan" : "NCERT"}`;
+    const price = Math.floor(Math.random()*200)+120;
+    const p3 = document.createElement('div'); p3.className='price'; p3.textContent = `₹${price}`;
+
+    card.appendChild(img); card.appendChild(h4); card.appendChild(p1); card.appendChild(p2); card.appendChild(p3);
+    booksContainer.appendChild(card);
+  }
+}
+
+/* On page load: populate subject dropdown for default (none) - we'll show nothing until user chooses */
+function init(){
+  // If userData present, we keep it (already loaded)
+  // Prepopulate subject filter with nothing; but show combined option if class selected without publisher (handled onClassChange)
+}
+init();
+
+/* utility: scroll to books */
+function scrollToBooks(){ setTimeout(()=>{ document.getElementById('books').scrollIntoView({behavior:'smooth'}); },200) }
+</script>
+</body>
+</html>
+
